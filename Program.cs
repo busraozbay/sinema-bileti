@@ -1,0 +1,125 @@
+﻿using System;
+using System.Globalization;
+
+class Program
+{
+    const decimal TamFiyat = 200m;
+    const int Kapasite = 500;
+    static string[] adlar = new string[Kapasite];
+    static string[] kodlar = new string[Kapasite];
+    static decimal[] tutarlar = new decimal[Kapasite];
+    static int adet = 0;
+
+    static string Oku(string soru)
+    {
+        while (true)
+        {
+            Console.Write(soru + " > ");
+            string cevap = Console.ReadLine();
+            if (cevap == null) Environment.Exit(0);
+            if (cevap.Trim().Length > 0) return cevap.Trim();
+            Console.WriteLine("Boş bırakılamaz.");
+        }
+    }
+
+    static int Sayi(string soru, int alt, int ust)
+    {
+        int n;
+        while (!int.TryParse(Oku(soru), out n) || n < alt || n > ust)
+            Console.WriteLine("{0} ile {1} arasında tam sayı girin.", alt, ust);
+        return n;
+    }
+
+    static decimal Fiyat(int yas, TimeSpan saat)
+    {
+        decimal fiyat = TamFiyat;
+        if (yas < 12) fiyat *= 0.50m;
+        else if (yas > 60) fiyat *= 0.75m;
+        // Sabah indirimi yaş indiriminden kalan tutara uygulanır.
+        if (saat < new TimeSpan(11, 30, 0)) fiyat *= 0.80m;
+        return Math.Round(fiyat, 2);
+    }
+
+    // [ilk, son) aralığını toplar. Boş aralıkta durur.
+    static decimal Toplam(int ilk, int son)
+    {
+        if (ilk >= son) return 0m;
+        return tutarlar[ilk] + Toplam(ilk + 1, son);
+    }
+
+    static void Bilet(int i)
+    {
+        Console.WriteLine("#{0:D3}  {1}  {2}  {3:F2} TL", i+1, adlar[i], kodlar[i], tutarlar[i]);
+    }
+
+    static void Satis()
+    {
+        if (adet == Kapasite) { Console.WriteLine("Kayıt sınırına ulaşıldı."); return; }
+        int salon = Sayi("Salon (1-3)", 1, 3);
+        TimeSpan saat;
+        while (!TimeSpan.TryParseExact(Oku("Seans (ör. 09:45)"), @"hh\:mm",
+                                        CultureInfo.InvariantCulture, out saat))
+            Console.WriteLine("00:00 ile 23:59 arasında bir saat girin.");
+        int kisi = Sayi("Kişi sayısı (1-" + (Kapasite-adet) + ")", 1, Kapasite-adet);
+        int ilk = adet;
+        for (int i = 1; i <= kisi; i++)
+        {
+            adlar[adet] = Oku(i + ". izleyicinin adı");
+            int yas = Sayi("Yaş (0-120)", 0, 120);
+            kodlar[adet] = "S" + salon + "-" + saat.ToString(@"hh\:mm");
+            tutarlar[adet] = Fiyat(yas, saat);
+            Bilet(adet);
+            adet++;
+        }
+        Console.WriteLine("Satış toplamı {0:F2} TL", Toplam(ilk, adet));
+    }
+
+    static void Ara()
+    {
+        string metin = Oku("Ad veya seans kodu (ör. S1-10:00)");
+        int bulunan = 0;
+        for (int i = 0; i < adet; i++)
+            if (adlar[i].IndexOf(metin, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
+                kodlar[i].IndexOf(metin, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                Bilet(i);
+                bulunan++;
+            }
+        Console.WriteLine("{0} bilet bulundu.", bulunan);
+    }
+
+    static void Rapor()
+    {
+        foreach (string salon in new string[] {"S1", "S2", "S3"})
+        {
+            decimal gelir = 0;
+            int sayac = 0;
+            for (int i = 0; i < adet; i++)
+                if (kodlar[i].StartsWith(salon + "-"))
+                {
+                    gelir += tutarlar[i];
+                    sayac++;
+                }
+            Console.WriteLine("{0}   {1} bilet   {2:F2} TL", salon, sayac, gelir);
+        }
+        Console.WriteLine("Genel toplam {0:F2} TL", Toplam(0, adet));
+    }
+
+    static void Main()
+    {
+        System.Threading.Thread.CurrentThread.CurrentCulture = new CultureInfo("tr-TR");
+        Console.WriteLine("PERDE   /   Sinema gişesi    Tam bilet {0} TL", TamFiyat);
+        Console.WriteLine("12 yaş altı %50, 60 yaş üstü %25, 11:30 öncesi ek %20 indirim.");
+        while (true)
+        {
+            Console.WriteLine("\n1  Bilet sat    2  Bilet ara    3  Hasılat    0  Çıkış");
+            switch (Sayi("Seçim", 0, 3))
+            {
+                case 1: Satis(); break;
+                case 2: Ara(); break;
+                case 3: Rapor(); break;
+                case 0: return;
+            }
+        }
+    }
+}
