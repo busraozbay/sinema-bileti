@@ -10,3 +10,10 @@ Program.cs içindeki TamFiyat sabiti 200 TL'dir. 12 yaş altına %50, 60 yaş ü
 
 ## Deneme
 S1 saat 10:00 için 11, 12 ve 61 yaşlarında üç bilet satın. 80 + 160 + 120 = 360 TL beklenir. S2 saat 11:30 için 60 yaşında bir izleyici ekleyin. Genel toplam 560 TL olmalıdır.
+
+## Bilet Numarasıyla Arama
+Ana menüden 2 numaralı seçeneği seçiyoruz.
+Aramak istediğimiz biletin numarasını #001 şeklinde giriyoruz.
+Bilet bulunduğunda izleyicinin adı, salonu, seans saati
+ve ödediği ücret ekranda gösteriliyor.
+
