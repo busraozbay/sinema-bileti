@@ -76,10 +76,12 @@ class Program
 
     static void Ara()
     {
-        string metin = Oku("Ad veya seans kodu (ör. S1-10:00)");
+        string metin = Oku("Ad, seans kodu veya bilet numarası (ör. #001)");
         int bulunan = 0;
         for (int i = 0; i < adet; i++)
-            if (adlar[i].IndexOf(metin, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
+            if (metin.StartsWith("#", StringComparison.Ordinal)
+                ? metin == "#" + (i + 1).ToString("D3")
+                : adlar[i].IndexOf(metin, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
                 kodlar[i].IndexOf(metin, StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 Bilet(i);
