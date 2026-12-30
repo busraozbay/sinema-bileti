@@ -44,12 +44,38 @@ class Program
     static decimal Toplam(int ilk, int son)
     {
         if (ilk >= son) return 0m;
-        return tutarlar[ilk] + Toplam(ilk + 1, son);
+        return (iptal[ilk] ? 0m : tutarlar[ilk]) + Toplam(ilk + 1, son);
     }
 
     static void Bilet(int i)
     {
         Console.WriteLine("#{0:D3}  {1}  {2}  {3:F2} TL", i+1, adlar[i], kodlar[i], tutarlar[i]);
+    }
+
+    // İptal edilen biletin numarası başka bir kişiye verilmez.
+    static bool[] iptal = new bool[Kapasite];
+
+    static void Iptal()
+    {
+        string kod = Oku("İptal edilecek bilet (ör. #001)");
+        int no;
+        if (kod.StartsWith("#")) kod = kod.Substring(1);
+        if (!int.TryParse(kod, NumberStyles.None, CultureInfo.InvariantCulture, out no)
+            || no < 1 || no > adet)
+        {
+            Console.WriteLine("Bilet bulunamadı.");
+            return;
+        }
+        int i = no - 1;
+        if (iptal[i])
+        {
+            Console.WriteLine("Bu bilet zaten iptal edilmiş.");
+            return;
+        }
+        Bilet(i);
+        if (Sayi("İptal edilsin mi? 1 Evet, 0 Hayır", 0, 1) == 0) return;
+        iptal[i] = true;
+        Console.WriteLine("#{0:D3} iptal edildi. İade tutarı {1:F2} TL", no, tutarlar[i]);
     }
 
     static void Satis()
@@ -79,6 +105,8 @@ class Program
         string metin = Oku("Ad, seans kodu veya bilet numarası (ör. #001)");
         int bulunan = 0;
         for (int i = 0; i < adet; i++)
+        {
+            if (iptal[i]) continue;
             if (metin.StartsWith("#", StringComparison.Ordinal)
                 ? metin == "#" + (i + 1).ToString("D3")
                 : adlar[i].IndexOf(metin, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
@@ -87,28 +115,31 @@ class Program
                 Bilet(i);
                 bulunan++;
             }
+        }
         Console.WriteLine("{0} bilet bulundu.", bulunan);
     }
 
     static void Rapor()
     {
+        int aktif = 0;
         foreach (string salon in new string[] {"S1", "S2", "S3"})
         {
             decimal gelir = 0;
             int sayac = 0;
             for (int i = 0; i < adet; i++)
-                if (kodlar[i].StartsWith(salon + "-"))
+                if (!iptal[i] && kodlar[i].StartsWith(salon + "-"))
                 {
                     gelir += tutarlar[i];
                     sayac++;
                 }
+            aktif += sayac;
             Console.WriteLine("{0}   {1} bilet   {2:F2} TL", salon, sayac, gelir);
             if (sayac == 0)
                 Console.WriteLine("  Bu salonda henüz satış yok.");
             else
                 Console.WriteLine("  Ortalama bilet geliri {0:F2} TL", gelir / sayac);
         }
-        Console.WriteLine("Toplam izleyici sayısı {0}", adet);
+        Console.WriteLine("Toplam izleyici sayısı {0}", aktif);
         Console.WriteLine("Genel toplam {0:F2} TL", Toplam(0, adet));
     }
 
@@ -119,12 +150,13 @@ class Program
         Console.WriteLine("12 yaş altı %50, 60 yaş üstü %25, 11:30 öncesi ek %20 indirim.");
         while (true)
         {
-            Console.WriteLine("\n1  Bilet sat    2  Bilet ara    3  Hasılat    0  Çıkış");
-            switch (Sayi("Seçim", 0, 3))
+            Console.WriteLine("\n1  Bilet sat    2  Bilet ara    3  Hasılat    4  Bilet iptal    0  Çıkış");
+            switch (Sayi("Seçim", 0, 4))
             {
                 case 1: Satis(); break;
                 case 2: Ara(); break;
                 case 3: Rapor(); break;
+                case 4: Iptal(); break;
                 case 0: return;
             }
         }

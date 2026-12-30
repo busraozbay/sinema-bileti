@@ -24,6 +24,14 @@ try {
         if (-not $result.Contains($expected)) { throw "Eksik sonuc: $expected" }
         Write-Output "OK  $expected"
     }
+    $result = ('1','1','09:05','1','Ada','11','1','2','11:30','1','Ada','60',
+        '4','#001','0','3','4','#001','1','4','#001','2','#001','2','Ada','3','0' | & $exe) -join " "
+    foreach ($expected in 'Genel toplam 280,00 TL','İade tutarı 80,00 TL','zaten iptal',
+        '0 bilet bulundu','1 bilet bulundu','S1   0 bilet','S2   1 bilet   200,00 TL',
+        'Toplam izleyici sayısı 1','Genel toplam 200,00 TL') {
+        if (-not $result.Contains($expected)) { throw "Eksik sonuc: $expected" }
+        Write-Output "OK  $expected"
+    }
 } finally {
     if (Test-Path -LiteralPath $exe) { Remove-Item -LiteralPath $exe }
 }

@@ -17,3 +17,8 @@ Aramak istediğimiz biletin numarasını #001 şeklinde giriyoruz.
 Bilet bulunduğunda izleyicinin adı, salonu, seans saati
 ve ödediği ücret ekranda gösteriliyor.
 
+## Bilet iptali
+
+Menüden 4 seçip bilet numarasını (#001 gibi) girin. Bilgileri kontrol edin. 1 iptali onaylar, 0 satış kaydını korur. Program iade tutarını gösterir. Gerçek bir ödeme işlemi yapılmaz.
+
+İptal edilen bilet aramada görünmez, izleyici sayısına ve hasılata katılmaz. Numarası tekrar kullanılmaz. İptaller de 500 kayıt sınırına dahildir.
