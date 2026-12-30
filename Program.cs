@@ -52,6 +52,18 @@ class Program
         Console.WriteLine("#{0:D3}  {1}  {2}  {3:F2} TL", i+1, adlar[i], kodlar[i], tutarlar[i]);
     }
 
+    static string AdOku(int sira)
+    {
+        while (true)
+        {
+            string ad = Oku(sira + ". izleyicinin adı").Normalize();
+            if (System.Text.RegularExpressions.Regex.IsMatch(ad,
+                @"^\p{L}[\p{L}\p{M}]*(?:[ '’\-]+\p{L}[\p{L}\p{M}]*)*$"))
+                return ad;
+            Console.WriteLine("Geçersiz ad. Örnek: Ayşe Yılmaz");
+        }
+    }
+
     static void Satis()
     {
         if (adet == Kapasite) { Console.WriteLine("Kayıt sınırına ulaşıldı."); return; }
@@ -64,7 +76,7 @@ class Program
         int ilk = adet;
         for (int i = 1; i <= kisi; i++)
         {
-            adlar[adet] = Oku(i + ". izleyicinin adı");
+            adlar[adet] = AdOku(i);
             int yas = Sayi("Yaş (0-120)", 0, 120);
             kodlar[adet] = "S" + salon + "-" + saat.ToString(@"hh\:mm");
             tutarlar[adet] = Fiyat(yas, saat);
