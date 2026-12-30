@@ -134,6 +134,8 @@ class Program
     static void Rapor()
     {
         int aktif = 0;
+        decimal enYuksek = 0m;
+        string liderler = "";
         foreach (string salon in new string[] {"S1", "S2", "S3"})
         {
             decimal gelir = 0;
@@ -145,12 +147,21 @@ class Program
                     sayac++;
                 }
             aktif += sayac;
+            if (gelir > enYuksek)
+            {
+                enYuksek = gelir;
+                liderler = salon;
+            }
+            else if (gelir > 0 && gelir == enYuksek)
+                liderler += ", " + salon;
             Console.WriteLine("{0}   {1} bilet   {2:F2} TL", salon, sayac, gelir);
             if (sayac == 0)
                 Console.WriteLine("  Bu salonda henüz satış yok.");
             else
                 Console.WriteLine("  Ortalama bilet geliri {0:F2} TL", gelir / sayac);
         }
+        if (aktif > 0)
+            Console.WriteLine("En yüksek hasılat: {0} ({1:F2} TL)", liderler, enYuksek);
         Console.WriteLine("Toplam izleyici sayısı {0}", aktif);
         Console.WriteLine("Genel toplam {0:F2} TL", Toplam(0, adet));
     }

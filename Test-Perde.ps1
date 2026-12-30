@@ -24,6 +24,12 @@ try {
         if (-not $result.Contains($expected)) { throw "Eksik sonuc: $expected" }
         Write-Output "OK  $expected"
     }
+    $run = ('1','1','12:00','1','123','Ada','20','1','2','12:00','1','Can','20','3','4','#001','0','2','#001','4','#001','1','4','1','2','#001','3','4','999','4','2','1','3','1','3','12:00','1','Ece','20','0' | & $exe) -join " "
+    foreach ($item in '#001  Ada','S1, S2 (200,00 TL)','1 bilet bulundu','#001 iptal edildi','zaten iptal','0 bilet bulundu','S2 (200,00 TL)','Genel toplam 200,00 TL','Bilet bulunamad','Genel toplam 0,00 TL','#003  Ece') {
+        if (-not $run.Contains($item)) { throw "Eksik sonuc: $item" }
+        Write-Output "OK  $item"
+    }
 } finally {
     if (Test-Path -LiteralPath $exe) { Remove-Item -LiteralPath $exe }
 }
+
