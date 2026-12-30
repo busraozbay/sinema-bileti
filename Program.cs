@@ -103,7 +103,12 @@ class Program
                     sayac++;
                 }
             Console.WriteLine("{0}   {1} bilet   {2:F2} TL", salon, sayac, gelir);
+            if (sayac == 0)
+                Console.WriteLine("  Bu salonda henüz satış yok.");
+            else
+                Console.WriteLine("  Ortalama bilet geliri {0:F2} TL", gelir / sayac);
         }
+        Console.WriteLine("Toplam izleyici sayısı {0}", adet);
         Console.WriteLine("Genel toplam {0:F2} TL", Toplam(0, adet));
     }
 
